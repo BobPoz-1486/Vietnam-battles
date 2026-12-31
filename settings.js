@@ -142,6 +142,17 @@ const CONFIG = {
     easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
     gold: { easy: 200, normal: 210, hard: 230 }, silver: { easy: 330, normal: 340, hard: 360 }, // time for the medals, in seconds
   },
+  hamburger2: {              // the Hamburger Hill mission The Storm
+    hidden: { easy: 4, normal: 6, hard: 8 }, snipers: { easy: 2, normal: 3, hard: 4 }, // men waiting in the gully, and on the long way round
+    guards: { easy: 1, normal: 2, hard: 3 }, top: { easy: 2, normal: 3, hard: 4 }, // riflemen beside the bunker on the ridge, and near the top
+    sight: 52, cover: 0.3,   // how far they see, in metres; how much of their shooting still hits you behind a log (1 = all)
+    bunker: { easy: 0.05, normal: 0.085, hard: 0.12 }, // how often one shot hits you in the open while you fight a bunker
+    storm: { easy: 0.045, normal: 0.075, hard: 0.1 }, burst: 2.3, pause: { easy: 5, normal: 4.2, hard: 3.4 }, // the gun at the top while you climb and carry: how often a shot hits you, seconds it fires, seconds it is quiet
+    pin: { easy: 4, normal: 5.5, hard: 7 }, // seconds of heads down at the top before the squad gets close
+    carry: 0.72, rain: 1500, // how fast you walk with your friend (1 = as usual); how many raindrops (lower it if it is slow)
+    easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
+    gold: { easy: 220, normal: 235, hard: 255 }, silver: { easy: 340, normal: 360, hard: 380 }, // time for the medals, in seconds
+  },
   khesanh3: {                // the Khe Sanh mission The Gaggle
     clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is
     pace: { easy: 3.2, normal: 2.5, hard: 2 }, // how far apart the shells are while you unload (higher = calmer; every gun you did not mark makes it worse)

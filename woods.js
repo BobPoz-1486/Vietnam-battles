@@ -28,7 +28,7 @@ HW.go = (sec, again) => {
   buttons();
 };
 HW.fallen = () => { if (HW.over) return; HW.over = true; FT.over = true; HW.falls++; HW.tries++; queue.length = 0; held.fire = false; say('You were hit. Back to your last safe place.', '', 3); const f = $('fade'); f.style.transition = 'opacity .8s'; f.style.opacity = 1; later(2.2, () => { if (!HW.on) return; HW.go(HW.saved, true); fade(0.8); }); };
-HW.cover = () => HB.rested ? HWC.cover : 1;
+HW.sight = HWC.sight; HW.cover = () => HB.rested ? HWC.cover : 1;
 HW.shipsOut = () => { [[0, -156, 199, 0.6], [1, -140, 203, 5]].forEach(([i, x, z, h]) => filmShip(i, x, z, h, 0.2, 3 + i * 3, false)); HW.shipT = 0; };
 HW.ships = dt => { if ((HW.shipT += dt) > 26) { for (const s of SHIPS) { s.gone = true; s.g.visible = false; } return; } flyOn(dt, 3.4); for (const s of SHIPS) { if (s.gone) continue; s.vf = Math.min(34, s.vf + dt * 4); drawShip(s, dt, camera.position); washDust(s, dt); } };
 
@@ -39,18 +39,19 @@ HW.rusher = () => { HW.toCome--; const side = HW.toCome % 4 === 1, o = rand(-1, 
 HW.foe = (s, dt) => {
   s.moving = 0; if (s.flee) { s.crouch = s.seen = false; s.fleeT = (s.fleeT || 0) + dt; const p = s.pos.z > 66 ? [-108, 60] : [s.pos.x + s.flee * 5, s.pos.z - 20]; foeGo(s, p[0], p[1], dt, 4.6); if (s.fleeT > 9) { s.alive = false; s.gone = true; } return; }
   if (s.path.length) { if (s.rest <= 0) { s.crouch = s.seen = false; const [x, z] = s.path[0]; foeGo(s, x, z, dt, s.speed); s.legT += dt; s.goT = (s.goT || 0) + dt; if (Math.hypot(x - s.pos.x, z - s.pos.z) < 1.2 || s.goT > 9) { s.path.shift(); s.goT = 0; } if (s.legT > 2.4 || !s.path.length) { s.legT = 0; s.rest = rand(1, 2.4); } return; } s.rest -= dt; }
-  s.crouch = true; if ((s.seeT -= dt) < 0) { s.seeT = rand(0.4, 0.8); const d = Math.hypot(me.x - s.pos.x, me.z - s.pos.z); s.seen = d < HWC.sight && los(s.pos.x, H(s.pos.x, s.pos.z) + 1.05, s.pos.z, me.x, camera.position.y - 0.05, me.z); s.target = s.seen && Math.random() < 0.65 ? player : pick(HW.men); }
-  if (!s.target) return; const t = turnBy(Math.atan2(s.target.pos.x - s.pos.x, s.target.pos.z - s.pos.z) - s.yaw); s.yaw += clamp(t, -4 * dt, 4 * dt); if (s.burst > 0) { if ((s.bT -= dt) < 0) { s.bT = 0.11; s.burst--; foeShot(s); HW.spot = [s.pos.x, s.pos.z]; HW.spotT = 0; } } else if ((s.fireT -= dt) < 0 && Math.abs(t) < 0.25 && s.mm.duck > 0.9) { s.burst = 2 + Math.floor(rand(0, 4)); s.fireT = rand(1.3, 2.8); }
+  s.crouch = true; if ((s.seeT -= dt) < 0) { s.seeT = rand(0.4, 0.8); const d = Math.hypot(me.x - s.pos.x, me.z - s.pos.z); s.seen = d < KS.mission.sight && los(s.pos.x, H(s.pos.x, s.pos.z) + 1.05, s.pos.z, me.x, camera.position.y - 0.05, me.z); s.target = s.seen && Math.random() < 0.65 ? player : pick(KS.mission.men); }
+  if (!s.target) return; const t = turnBy(Math.atan2(s.target.pos.x - s.pos.x, s.target.pos.z - s.pos.z) - s.yaw); s.yaw += clamp(t, -4 * dt, 4 * dt); if (s.burst > 0) { if ((s.bT -= dt) < 0) { s.bT = 0.11; s.burst--; foeShot(s); KS.mission.spot = [s.pos.x, s.pos.z]; KS.mission.spotT = 0; } } else if ((s.fireT -= dt) < 0 && Math.abs(t) < 0.25 && s.mm.duck > 0.9) { s.burst = 2 + Math.floor(rand(0, 4)); s.fireT = rand(1.3, 2.8); }
 };
-HW.bunkGun = dt => { // the machine gun in the bunker: silent while your rounds keep its crew down
-  if (HB.pin > HBC.pin.go) { HW.gunN = 0; HW.gunT = Math.max(HW.gunT, 0.7); return; } if ((HW.gunT -= dt) > 0) return; if (HW.gunN <= 0) HW.gunN = Math.round(rand(6, 12)); HW.gunT = --HW.gunN > 0 ? 0.1 : rand(0.9, 1.9);
-  const [bx, bz] = HW_BUNK, y = H(bx, bz) + 0.72; mz.set(bx + rand(-0.15, 0.15), y, bz + 1.1); puff(mz.x, y, mz.z, { s: 0.7, grow: 3, life: 0.06, a: 1, c: [1, 0.8, 0.45], glow: 1, wash: 0 }); if (HW.gunN % 2) SND.gun('m60', Math.hypot(me.x - bx, me.z - bz), bx, bz); const open = los(mz.x, y, mz.z, me.x, camera.position.y, me.z);
-  if (open && FT.time > 3 && Math.random() < HWC.bunker[level] * HW.cover() * (1 - 0.35 * FT.low) * (me.sp > 3 ? 0.7 : 1)) return hurtMe(HWC.hurt * rand(0.8, 1.25), bx, bz); aim.set(me.x + rand(-1.8, 1.8), camera.position.y + rand(-0.5, 1.2), me.z + rand(-1, 1)); if (HW.gunN % 3 === 0) { tracer(mz, aim); SND.crack(0.8); } if (HW.gunN % 3 === 1) dirt(me.x + rand(-2, 2), me.z - rand(0.8, 3));
+HW.bunkGun = (dt, M = HW) => { // the machine gun in the bunker: silent while your rounds keep its crew down
+  if (HB.pin > HBC.pin.go) { M.gunN = 0; M.gunT = Math.max(M.gunT, 0.7); return; } if ((M.gunT -= dt) > 0) return; if (M.gunN <= 0) M.gunN = Math.round(rand(6, 12)); M.gunT = --M.gunN > 0 ? 0.1 : rand(0.9, 1.9);
+  const [bx, bz] = HB.bunk, y = H(bx, bz) + 0.72; mz.set(bx + rand(-0.15, 0.15), y, bz + 1.1); puff(mz.x, y, mz.z, { s: 0.7, grow: 3, life: 0.06, a: 1, c: [1, 0.8, 0.45], glow: 1, wash: 0 }); if (M.gunN % 2) SND.gun('m60', Math.hypot(me.x - bx, me.z - bz), bx, bz); const open = los(mz.x, y, mz.z, me.x, camera.position.y, me.z);
+  if (open && FT.time > 3 && Math.random() < HWC.bunker[level] * M.cover() * (1 - 0.35 * FT.low) * (me.sp > 3 ? 0.7 : 1)) return hurtMe(HWC.hurt * rand(0.8, 1.25), bx, bz); aim.set(me.x + rand(-1.8, 1.8), camera.position.y + rand(-0.5, 1.2), me.z + rand(-1, 1)); if (M.gunN % 3 === 0) { tracer(mz, aim); SND.crack(0.8); } if (M.gunN % 3 === 1) dirt(me.x + rand(-2, 2), me.z - rand(0.8, 3));
 };
 
 /* ---------- Every frame ---------- */
 HW.near = (i, r) => Math.hypot(me.x - HW_LOGS[i][0], me.z - HW_LOGS[i][1]) < r;
 HW.step = dt => {
+  if (mode === 'pit' && !HW.over) HB.belt();
   const E = camera.position; U.eyeP.value.copy(E); nearTrees(E, TR.own.swapR.value === 14); HB.plants(E); GR[0].visible = GR[1].visible = E.y - H(E.x, E.z) < 24; if (mode !== 'pit') return; HW.ships(dt); if (HW.over) return; HW.t += dt; HW.secT += dt; HB.secT += dt; HW.spotT += dt; FT.time += dt;
   if (FT.hitT < 90) FT.hitT += dt; if (FT.hitT > 4 && FT.hp < 100) FT.hp = Math.min(100, FT.hp + FC.heal * dt); HB.walk(dt); palsUpdate(dt); shotsUpdate(dt); if (HW.over) return; const F = foes(), sec = HW.sec;
   for (let i = soldiers.length - 1; i >= 0; i--) { const s = soldiers[i]; if (s.de && (s.gone || (!s.alive && FT.time - (s.diedAt || 0) > 60))) { HB.scene.remove(s.g); soldiers.splice(i, 1); } }
@@ -62,10 +63,10 @@ HW.step = dt => {
   else if (sec === 'bunker') { HB.pin = Math.max(0, HB.pin - HBC.pin.fade * dt); HW.bunkGun(dt); if (!HW.over) HW.storm(); }
   else if (sec === 'up' && Math.hypot(me.x - HW_BUNK[0], me.z - HW_BUNK[1]) < 5.4) { HW.sec = 'won'; HW.secT = 0; say('One down. Look up there. How many more?', 'Marsh', 3.4); later(3.8, () => HW.on && HW.win()); }
 };
-HW.storm = () => { // two men run at the bunker, but only while its crew is kept down
-  const go = HB.pin > HBC.pin.go && HW.secT > 2, two = HW.men.slice(0, 2), [bx, bz] = HW_BUNK; if (go !== HW.moving) { HW.moving = go; if (go && HW.secT - HW.toldT > 5) { HW.toldT = HW.secT; say(pick(['Moving!', 'Go, go!', 'Keep it on them!']), 'Marsh', 1.6); } } let there = 0;
+HW.storm = (M = HW) => { // two men run at the bunker, but only while its crew is kept down
+  const go = HB.pin > HBC.pin.go && M.secT > 2, two = M.men.slice(0, 2), [bx, bz] = HB.bunk; if (go !== M.moving) { M.moving = go; if (go && M.secT - M.toldT > 5) { M.toldT = M.secT; say(pick(['Moving!', 'Go, go!', 'Keep it on them!']), 'Marsh', 1.6); } } let there = 0;
   two.forEach((s, i) => { const q = i ? 1 : -1; if (!s.path) s.path = [[bx + q * 7, bz + 28], [bx + q * 6.5, bz + 17], [bx + q * 5, bz + 8], [bx + q * 4.2, bz + 3.6]]; if (go && s.path.length) { s.way = s.path; s.wait = -1; s.crouch = false; s.face = Math.PI; s.speed = 2.9; } else { s.way = []; s.crouch = true; } if (!s.path.length) there++; }); if (there < 2) return;
-  for (const s of two) { s.way = []; s.crouch = true; } HB.bunk = null; HB.pin = 0; HW.sec = 'boom'; HW.secT = 0; say('Cease fire! Grenade going in!', 'Marsh', 2.4); for (const s of foes()) s.flee = pick([-1, 1]); later(2.6, () => { if (!HW.on) return; shell(bx, bz + 0.4, 0.5); me.shake = 0.5; }); later(4.4, () => { if (!HW.on) return; HW.sec = 'up'; HW.secT = 0; say('Clear! Come on up.', 'Sergeant', 2.6); });
+  for (const s of two) { s.way = []; s.crouch = true; } HB.bunk = null; HB.pin = 0; M.sec = 'boom'; M.secT = 0; say('Cease fire! Grenade going in!', 'Marsh', 2.4); for (const s of foes()) s.flee = pick([-1, 1]); later(2.6, () => { if (!M.on) return; shell(bx, bz + 0.4, 0.5); me.shake = 0.5; }); later(4.4, () => { if (!M.on) return; M.sec = 'up'; M.secT = 0; say('Clear! Come on up.', 'Sergeant', 2.6); });
 };
 HW.look = HB.look; HW.duck = HB.duck; HW.view = HB.view; HW.signs = () => {}; HW.landed = HW.flared = () => {};
 HW.key = c => c === 'KeyG' ? throwNade() : HB.key(c);

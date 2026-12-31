@@ -1,0 +1,6 @@
+// viet.glb -> game/models.js (small whole numbers in text, so the page needs no loader)
+const fs=require('fs'),b=fs.readFileSync(__dirname+'/viet.glb'),n=b.readUInt32LE(12),j=JSON.parse(b.slice(20,20+n)),bin=b.slice(28+n);
+const get=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],c={VEC3:3,VEC4:4,SCALAR:1}[a.type]*a.count,s=bin.slice(v.byteOffset,v.byteOffset+v.byteLength),u=new Uint8Array(s).buffer;return a.componentType===5126?new Float32Array(u,0,c):a.componentType===5123?new Uint16Array(u,0,c):new Uint8Array(u,0,c)};
+let o='/* The Huey, its crew, the soldiers and the rifles: made by viet_models.js, packed by pack.js. name: [size of one step, corners, triangles, places, colours, order] */\nconst MODELS = {\n';
+for(const m of j.meshes){const p=m.primitives[0],P=get(p.attributes.POSITION),C=get(p.attributes.COLOR_0),I=get(p.indices),k=P.length/3;let mx=0;for(const v of P)mx=Math.max(mx,Math.abs(v));const s=mx/32700,Q=new Int16Array(P.length),c=new Uint8Array(k*3);P.forEach((v,i)=>Q[i]=Math.round(v/s));for(let i=0;i<k;i++)for(let q=0;q<3;q++)c[i*3+q]=C[i*4+q];const t=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64');o+=`  ${m.name}: [${s}, ${k}, ${I.length/3}, "${t(Q)}", "${t(c)}", "${t(I)}"],\n`}
+fs.writeFileSync(__dirname+'/game/models.js',o+'};\n');console.log((o.length/1024|0)+' KB');

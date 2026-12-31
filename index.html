@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vietnam Battles</title>
+<meta name="claude:search" content="A 3D first-person helicopter game for iPad and computer. Fly a UH-1 Huey low over the Ia Drang valley in November 1965, land by the yellow smoke, jump out into tall elephant grass, run to the creek bed and hold it against three attacks with an M16, M60 and grenade launcher. Three parts with short films, medals and a map of battles still to come.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#20231a;color:#f3eedd;font:600 16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+#hud{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));padding:9px 14px;background:rgba(24,27,19,.62);border-radius:8px;pointer-events:none;display:grid;grid-template-columns:auto auto;gap:0 14px;font-variant-numeric:tabular-nums}
+#hud b{font-size:21px;line-height:1.2;text-align:right}#hud span{align-self:center;font-weight:500}
+#hpRow{grid-column:1/3;height:8px;margin-top:6px;border-radius:4px;background:#0008;overflow:hidden}#hp{height:100%;background:#b9c26a;width:100%}
+#say{position:fixed;left:50%;top:calc(14% + env(safe-area-inset-top));transform:translateX(-50%);width:min(86vw,640px);text-align:center;font-size:21px;line-height:1.3;text-shadow:0 1px 3px #000,0 0 10px #000a;pointer-events:none;opacity:0;transition:opacity .25s}
+#say small{display:block;font-size:15px;font-weight:600;color:#ecd98a}
+#hint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(24,27,19,.66);border-radius:8px;padding:8px 14px;text-align:center;font-weight:500;pointer-events:none;max-width:min(52vw,560px)}
+#mark{position:fixed;left:0;top:0;pointer-events:none;text-align:center;font-size:15px;line-height:1.15;color:#ffe27a;text-shadow:0 1px 3px #000;will-change:transform}#mark i{display:block;width:0;height:0;margin:2px auto 0;border:8px solid transparent;border-top:11px solid #ffd84a;border-bottom:0}
+button{min-height:48px;padding:0 20px;border-radius:8px;border:1px solid #f3eedd66;background:rgba(24,27,19,.7);color:inherit;font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+button.on{background:#e9e0c2;color:#20231a}button.go{background:#e0b52c;border-color:#e0b52c;color:#20231a;font-size:18px;font-weight:700}
+.bar{position:fixed;left:0;right:0;top:0;height:11vh;background:#000;transform:translateY(-101%);transition:transform .6s;pointer-events:none}.bar.low{top:auto;bottom:0;height:13vh;transform:translateY(101%)}body.film .bar{transform:none}
+#title{position:fixed;left:6vw;top:38vh;opacity:0;transition:opacity .9s;pointer-events:none;font:700 clamp(38px,7vw,78px)/1.02 "Rockwell","Roboto Slab","Bookman Old Style",Georgia,serif;color:#f7e9b8;text-shadow:0 2px 14px #000c;max-width:88vw}#title small{display:block;font-size:.42em;line-height:1.5;color:#f3eedd}
+body.film #say{top:auto;bottom:calc(13vh + 12px);width:min(88vw,760px)}
+#skipB{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
+#menuBtn{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}
+.pad{position:fixed;right:calc(20px + env(safe-area-inset-right));width:104px;height:104px;border-radius:50%;padding:0;font-size:18px;touch-action:none}
+#upB{bottom:calc(144px + env(safe-area-inset-bottom))}#downB{bottom:calc(26px + env(safe-area-inset-bottom))}.pad.held{background:#e9e0c2;color:#20231a}
+.fb{position:fixed;padding:0;min-height:0;border-radius:50%;width:76px;height:76px;font-size:14px;touch-action:none;bottom:calc(var(--b) + env(safe-area-inset-bottom));right:calc(var(--r) + env(safe-area-inset-right))}.fb.held,.fb.on{background:#e9e0c2;color:#20231a}
+#fireB{--r:20px;--b:24px;width:112px;height:112px;font-size:20px;background:rgba(150,52,30,.78)}#fireB.held{background:#e0b52c}#aimB{--r:146px;--b:24px}#lightB{--r:146px;--b:24px}#duckB{--r:146px;--b:110px}#jumpB{--r:38px;--b:148px}#loadB{--r:232px;--b:24px}#swapB{--r:232px;--b:110px}#nadeB{--r:146px;--b:196px}#callB{--r:232px;--b:196px}#flareB{--r:38px;--b:234px}
+#spot{position:fixed;left:50%;top:calc(50% + 34px);width:120px;height:7px;margin-left:-60px;border-radius:4px;background:#0008;overflow:hidden;pointer-events:none}#spot i{display:block;height:100%;background:#e0b52c}#spot.hot i{background:#d2432e}
+#cross{position:fixed;left:50%;top:50%;width:30px;height:30px;margin:-15px;pointer-events:none;background:linear-gradient(#fffc,#fffc) 50% 0/2px 8px,linear-gradient(#fffc,#fffc) 50% 100%/2px 8px,linear-gradient(#fffc,#fffc) 0 50%/8px 2px,linear-gradient(#fffc,#fffc) 100% 50%/8px 2px;background-repeat:no-repeat;filter:drop-shadow(0 0 1px #000)}
+#hitX{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;pointer-events:none;opacity:0;transform:rotate(45deg);background:linear-gradient(#fff,#fff) 50% 50%/2px 100%,linear-gradient(#fff,#fff) 50% 50%/100% 2px;background-repeat:no-repeat;-webkit-mask:radial-gradient(circle,transparent 5px,#000 6px);mask:radial-gradient(circle,transparent 5px,#000 6px)}#hitX.dead{background:linear-gradient(#ff6a4a,#ff6a4a) 50% 50%/3px 100%,linear-gradient(#ff6a4a,#ff6a4a) 50% 50%/100% 3px;background-repeat:no-repeat}
+#from{position:fixed;left:50%;top:50%;width:300px;height:300px;margin:-150px;pointer-events:none;opacity:0}#from i{position:absolute;left:50%;top:0;width:90px;height:16px;margin-left:-45px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#d2432e}
+body.thumbs #hint{left:calc((100vw - 320px)/2);max-width:calc(100vw - 350px)}
+#outB{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:64px;padding:0 34px;font-size:21px}
+#stick{position:fixed;width:124px;height:124px;border-radius:50%;border:2px solid #fff6;display:none;pointer-events:none;transform:translate(-50%,-50%)}#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff7}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-end;padding:calc(20px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));background:linear-gradient(90deg,rgba(24,27,19,.84),rgba(24,27,19,.5) 45%,transparent 75%);overflow:auto;touch-action:pan-y}
+.card{width:min(100%,540px);margin:auto 0}
+h1,h2{font:700 44px/1.02 "Rockwell","Roboto Slab","Bookman Old Style",Georgia,serif;margin:0 0 8px;color:#f7e9b8}h2{font-size:36px}
+.card p{font-weight:500;margin:0 0 14px;text-shadow:0 1px 3px #0009}.row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.medal{display:inline-block;flex:none;line-height:0;filter:drop-shadow(0 2px 3px #0009)}.medal svg{width:100%;height:auto}
+.screen#home{background:rgba(22,25,18,.8)}#homeIn{margin:auto;width:100%;max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 56px;align-items:center}#home h1{font-size:clamp(34px,5.4vw,62px);margin-bottom:18px}
+#battles{list-style:none;margin:0;padding:0;border-top:1px solid #f3eedd2e}#battles li{border-bottom:1px solid #f3eedd2e}.pickB{width:100%;min-height:54px;padding:6px 2px;border:0;border-radius:4px;background:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px;text-align:left}.pickB b{font-size:21px;color:#c9c2a6}.pickB span{font-weight:500;color:#d9d2b8;font-variant-numeric:tabular-nums;white-space:nowrap}#battles .open b{color:#f7e9b8}#battles .on b{color:#ffd84a}
+.more{display:none;padding:0 2px 14px}#battles .on .more{display:block}.more p{margin:0;font-weight:500;max-width:46ch}.more .row{align-items:center;gap:16px;margin:12px 0 0}.playB{min-width:132px;font-size:20px!important}.won{font-weight:500;color:#d9d2b8}
+#map svg{display:block;height:min(84vh,720px);max-width:46vw;-webkit-mask:linear-gradient(90deg,transparent,#000 7%),linear-gradient(transparent,#000 7%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 7%) intersect,linear-gradient(transparent,#000 7%)}#map text{font:600 16px "Avenir Next","Segoe UI",system-ui,sans-serif;fill:#d9d2b8;paint-order:stroke;stroke:#1b1f15;stroke-width:4px;stroke-linejoin:round}.land{fill:#39402b;stroke:#1b1f15;stroke-width:1.2}.land.viet{fill:#66713f;stroke:#e9e0c2;stroke-width:1.4}.line17{stroke:#e9e0c2;stroke-width:1.5;stroke-dasharray:6 5}#map .names text{font-size:14px;font-weight:500;fill:#aaa78c}.city{fill:#aaa78c}
+.pin{cursor:pointer}.pin .tap{fill:transparent}.pin path{stroke:#e9e0c2;stroke-width:1.2;opacity:.7}.pin .dot{fill:#c9c2a6;stroke:#1b1f15;stroke-width:2}.pin.open .dot{fill:#c5402a}.pin.on .dot{fill:#ffd84a;r:10px}#map .pin.on text{fill:#ffd84a;font-size:19px;font-weight:700}
+@media(max-aspect-ratio:1/1){#homeIn{grid-template-columns:minmax(0,1fr)}#map svg{height:auto;width:100%;max-height:52vh;max-width:none}}
+@media(max-height:480px){#home h1{font-size:30px;margin-bottom:8px}.pickB{min-height:44px}.pickB b{font-size:18px}.more{padding-bottom:9px}.more .row{margin-top:8px}#homeIn{gap:20px 36px}#map svg{height:88vh}}
+#endTop{display:flex;gap:18px;align-items:center;margin-bottom:12px}#endTop:has(#endMedal:empty){gap:0}#endTop h2{margin:0}#endNew{color:#ffd84a}
+#medalTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#medalTop h2{margin:0}
+#medals{background:rgba(24,27,19,.86)}#medals .card{width:min(100%,780px);margin:auto}#medalTable{width:100%;border-collapse:collapse;margin:0 0 14px;font-variant-numeric:tabular-nums}
+#medalTable th,#medalTable td{padding:9px 8px 9px 0;text-align:left;vertical-align:middle}#medalTable tr+tr{border-top:1px solid #f3eedd2e}#medalTable small{display:block;font-size:14px;font-weight:500;line-height:1.25;color:#d9d2b8}#medalTable th[scope=row]{font-size:18px;line-height:1.2}#medalTable tr:first-child>*{padding:0 8px 6px 0}
+#medalTable td>*{vertical-align:middle}#medalTable td>div{display:inline-block;margin-left:10px}#medalTable b{font-size:19px;line-height:1.2}
+@media(max-width:640px){#medalTable td>div{display:block;margin:4px 0 0}#medalTable th[scope=row]{font-size:16px}#medalTable b{font-size:17px}#medalTable small{font-size:13px}}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}#red{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 40px #a5281a}
+#load{position:fixed;inset:0;background:#20231a;display:grid;place-content:center;gap:12px;text-align:center;font-size:20px;padding:20px}#load div{width:min(70vw,300px);height:8px;margin:auto;border-radius:4px;background:#0007;overflow:hidden}#load i{display:block;height:100%;width:3%;background:#e0b52c}
+@media(max-height:480px){.card{width:min(100%,760px)}.row{margin-bottom:9px}.row button{min-height:44px;padding:0 15px}h1{font-size:30px}.card p{margin-bottom:9px;font-size:15px}.pad{width:86px;height:86px}#upB{bottom:calc(118px + env(safe-area-inset-bottom))}}
+#hud #barLab,#hud #barN{display:none}.siege #hud #barLab,.siege #hud #barN{display:inline}.pit.thumbs #outB{bottom:calc(250px + env(safe-area-inset-bottom))}@media (max-height:500px){.pit #pitNote{font-size:13px}.pit #say{max-width:300px}}@media (max-width:560px){.pit.thumbs #hint{max-width:92vw;width:max-content}.pit.thumbs #outB{bottom:calc(330px + env(safe-area-inset-bottom))}}.pit #hud,.pit #say,.pit .fb,.pit #menuBtn,.pit #outB{z-index:3}.pit #hud{background:rgba(24,27,19,.8)}.onfoot.pit #outB{bottom:calc(96px + env(safe-area-inset-bottom))}#addB,#dropB{font-size:13px;line-height:1.25}#pitNote{grid-column:1/3;margin-top:5px;padding-top:5px;border-top:1px solid #f3eedd3a;font-size:17px;line-height:1.35;min-width:172px}#pitNote div{min-height:1.35em}#pitCall{color:#ffe27a}#pitYou{font-weight:500}#pitYou.ok{color:#b9e07a;font-weight:700}
+#heat{position:fixed;left:50%;top:calc(50% + 92px);width:96px;height:6px;margin-left:-48px;border-radius:3px;background:#0008;opacity:0;pointer-events:none;overflow:hidden}#heat i{display:block;height:100%;width:0;border-radius:3px}
+#pitLine{position:fixed;left:0;top:0;width:2px;height:44px;opacity:0;pointer-events:none;background:linear-gradient(#fff0,#fffd 40%,#fffd);box-shadow:0 0 2px #000a}#lens{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 40vmin,#000d 46vmin,#000 50vmin)}
+#turnL{left:calc(20px + env(safe-area-inset-left));right:auto;--b:40px;width:96px;height:96px}#turnR{left:calc(130px + env(safe-area-inset-left));right:auto;--b:40px;width:96px;height:96px}#addB{--r:150px;--b:128px;width:96px;height:96px}#dropB{--r:150px;--b:20px;width:96px;height:96px}
+.pit #swapB{--r:262px;--b:24px}.pit #aimB{--r:38px;--b:150px}.pit.thumbs #hint{left:50%;bottom:calc(150px + env(safe-area-inset-bottom));max-width:min(46vw,420px)}
+@media (max-height:500px){.pit #say{max-width:calc(100vw - 480px);top:calc(12px + env(safe-area-inset-top))}.pit.thumbs #hint{bottom:112px;max-width:calc(100vw - 500px);font-size:14px}#turnL,#turnR,#addB,#dropB{width:80px;height:80px}#turnR{left:calc(112px + env(safe-area-inset-left))}#addB{--b:112px}}
+@media (orientation:portrait){.pit #say{top:calc(24% + env(safe-area-inset-top))}.pit.thumbs #hint{bottom:calc(290px + env(safe-area-inset-bottom));max-width:80vw}}
+@media (orientation:portrait) and (max-width:700px){#turnL,#turnR{--b:206px;width:80px;height:80px}#turnR{left:112px}#addB,#dropB{width:84px;height:84px;--r:146px}#addB{--b:112px}.pit #swapB{--r:246px;--b:22px}.pit.thumbs #hint{bottom:300px;max-width:88vw}}
+@media (max-height:500px){.dig #say{max-width:calc(100vw - 330px)}}
+@media (orientation:portrait){.dig.thumbs #outB{bottom:200px}}
+@media (max-height:500px){.dig.thumbs #outB{left:calc((100vw - 320px)/2);font-size:17px;padding:0 16px;min-height:52px}}
+@media (orientation:portrait) and (max-width:500px){.dig.thumbs #outB{bottom:290px;font-size:18px;padding:0 20px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="red"></div><div id="fade"></div>
+<div id="cross" class="hide"></div><div id="heat"><i></i></div><div id="hitX"></div><div id="spot" class="hide"><i></i></div><div id="from"><i></i></div>
+<div id="hud" class="hide"><span id="lab1">Speed</span><b id="kn">0 kn</b><span id="lab2">Height</span><b id="ft">0 ft</b><span id="barLab">Hill 861</span><b id="barN">100%</b><div id="hpRow"><div id="hp"></div></div><div id="pitNote" class="hide"><div id="pitCall"></div><div id="pitYou"></div></div></div>
+<div id="mark" class="hide"><span></span><i></i></div>
+<div id="say" role="status"></div><div id="hint" class="hide"></div><div id="stick"><i></i></div>
+<div id="lens"></div><div id="pitLine"></div><button id="turnL" class="fb hide">LEFT</button><button id="turnR" class="fb hide">RIGHT</button><button id="addB" class="fb hide">&#9650;<br>FARTHER</button><button id="dropB" class="fb hide">CLOSER<br>&#9660;</button><button id="menuBtn" class="hide">Menu</button><div class="bar"></div><div class="bar low"></div><div id="title"><small></small><span></span></div><button id="skipB" class="hide">Skip</button>
+<button id="upB" class="pad hide">UP</button><button id="downB" class="pad hide">DOWN</button><button id="fireB" class="fb hide">FIRE</button><button id="aimB" class="fb hide">AIM</button><button id="duckB" class="fb hide">DUCK</button><button id="jumpB" class="fb hide">JUMP</button><button id="loadB" class="fb hide">RELOAD</button><button id="swapB" class="fb hide">SWAP</button><button id="callB" class="fb hide">CALL</button><button id="flareB" class="fb hide">FLARE</button><button id="lightB" class="fb hide">LIGHT</button><button id="nadeB" class="fb hide">GRENADE</button><button id="outB" class="go hide">GET OUT</button>
+<div id="home" class="screen hide"><div id="homeIn"><div><h1>Vietnam Battles</h1><ul id="battles"></ul></div><div id="map"></div></div></div>
+<div id="menu" class="screen hide"><div class="card">
+  <h1>Ia Drang</h1>
+  <p>Ia Drang valley, 14 November 1965. Ride in with the first Hueys and hold the creek bed. Find a platoon that never came back. Then hold the line through the last night.</p>
+  <div class="row"><button class="go" id="rideBtn">Part 1: Hot Landing</button><button class="go" id="lostBtn">Part 2: The Lost Platoon</button><button class="go" id="holdBtn">Part 3: Hold the Line</button></div><div class="row"><button id="flyBtn">Fly the Huey</button><button id="creekBtn">Hold the creek</button><button id="freeBtn">Fly anywhere</button><button id="medalBtn">Medals</button><button id="homeB">All battles</button></div>
+  <div class="row" id="levels"></div>
+  <p id="how" style="margin:0"></p>
+</div></div>
+<div id="cuMenu" class="screen hide"><div class="card"><h1>Cu Chi</h1><p>Ho Bo Woods, January 1966. The enemy shoots, and vanishes into the ground. Find the way in, and go down after them. Then find the way through the maze to their headquarters, take their papers, and get out in time.</p>
+<div class="row"><button class="go" id="holeBtn">Part 1: The Hole</button><button class="go" id="mazeBtn">Part 2: The Maze</button><button class="go" id="hqBtn">Part 3: The Headquarters</button></div><div class="row"><button id="digBtn">Practice tunnel</button><button id="cuMedalBtn">Medals</button><button id="cuHomeB">All battles</button></div><div class="row" id="cuLevels"></div></div></div>
+<div id="ksMenu" class="screen hide"><div class="card"><h1>Khe Sanh</h1><p>Hill 881 South, January 1968. You are on a Marine mortar crew, on a hilltop with the enemy all round. Learn the mortar in the practice pit first. Then help the next hill, hold your own, and bring the helicopters in.</p>
+<div class="row"><button class="go" id="fireMBtn">Part 1: Fire Mission</button><button class="go" id="incBtn">Part 2: Incoming</button><button class="go" id="gagBtn">Part 3: The Gaggle</button></div><div class="row"><button id="pitBtn">Practice mortar pit</button><button id="ksMedalBtn">Medals</button><button id="ksHomeB">All battles</button></div><div class="row" id="ksLevels"></div></div></div>
+<div id="hbMenu" class="screen hide"><div class="card"><h1>Hamburger Hill</h1><p>A Shau valley, May 1969. You carry the M60 machine gun up a steep jungle mountain. Try it on the practice slope first: short bursts, wet mud, and keeping heads down while your squad moves. The three parts of the battle come next.</p>
+<div class="row"><button class="go" id="slopeBtn">Practice slope</button><button id="hbHomeB">All battles</button></div><div class="row" id="hbLevels"></div></div></div>
+<div id="medals" class="screen hide"><div class="card"><div id="medalTop"><h2>Medals</h2><button class="go" id="medalBack">Back</button></div><p id="medalText"></p><table id="medalTable"></table><p id="medalMore" style="margin:0"></p></div></div>
+<div id="end" class="screen hide"><div class="card"><div id="endTop"><span id="endMedal"></span><div><h2 id="endTitle"></h2><span id="endNew" class="hide">Your best so far</span></div></div><p id="endText"></p><div class="row"><button class="go hide" id="nextBtn"></button><button class="go" id="againBtn">Go again</button><button id="walkBtn">Walk around</button><button id="endMenu">Menu</button></div></div></div>
+<div id="load"><span>Flying in to the Ia Drang valley</span><div><i></i></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="settings.js"></script><script src="models.js"></script><script src="models_dig.js"></script><script src="models_pit.js"></script><script src="models_gag.js"></script><script src="models_hb.js"></script><script src="moves.js"></script><script src="world.js"></script><script src="people.js"></script><script src="soldiers.js"></script><script src="heli.js"></script><script src="effects.js"></script><script src="sound.js"></script><script src="battle.js"></script><script src="mission.js"></script><script src="lost.js"></script><script src="hold.js"></script><script src="tunnel.js"></script><script src="crimp.js"></script><script src="maze.js"></script><script src="hq.js"></script><script src="pit.js"></script><script src="film.js"></script><script src="fire.js"></script><script src="trench.js"></script><script src="gaggle.js"></script><script src="climb.js"></script><script src="medals.js"></script><script src="home.js"></script><script src="game.js"></script>
+</body>
+</html>

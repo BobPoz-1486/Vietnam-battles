@@ -1,0 +1,164 @@
+/* =====================================================================
+   SETTINGS: change the numbers here. Sizes are in metres, speeds in metres per second.
+   ===================================================================== */
+const CONFIG = {
+  detail: 'auto',            // 'auto', or a number: 0.5 = lighter and faster, 1 = full, 1.4 = extra grass
+  films: true,               // the short films before each part and at the end (false = straight into the game)
+  huey: {
+    speed: 50,               // top speed forward (50 = about 97 knots)
+    back: 9,                 // top speed backward
+    side: 9,                 // top speed sideways
+    climb: 9,                // how fast UP lifts you
+    sink: 8,                 // how fast DOWN lowers you
+    turn: 0.95,              // how fast she turns when slow
+    push: 0.55,              // how eagerly she follows the stick (lower = heavier)
+    shake: 1,                // cockpit shaking (0 = none)
+  },
+  start: { x: 2150, z: 420, height: 85 }, // where the flight begins
+  easy:   { help: 1,    hurt: 0.5 },  // help: 1 = DOWN always sets you down gently, 0 = no help
+  normal: { help: 0.6,  hurt: 1 },
+  hard:   { help: 0,    hurt: 1.6 },
+  landing: {                 // marks for the landing: speed downward, metres from the smoke
+    gold: [1.8, 9], silver: [3.2, 18], area: 45, hard: 4.5, crash: 9,
+  },
+  foot: { walk: 3.4, run: 5.6, jump: 4.2, eye: 1.66 },
+  fight: {
+    attacks: [10, 14, 18],    // how many men in each attack on the creek (Normal)
+    atOnce: 10,              // how many of them can be in the open at the same time
+    aim: 0.34,               // how well they shoot (0.34 = Normal)
+    squadAim: 0.018,         // how often your squad's shots hit
+    hurt: 9,                 // health you lose for each hit (out of 100)
+    heal: 14,                // health back each second, once nobody has hit you for 4 seconds
+    easy: { men: 0.7, aim: 0.55, hurt: 0.8 }, normal: { men: 1, aim: 1, hurt: 1 }, hard: { men: 1.25, aim: 1.3, hurt: 1.2 },
+    helpAim: 0.03,           // on a touch screen, shots this close to a man bend toward him (0 = off)
+  },
+  part1: {                   // the mission Hot Landing
+    start: { x: 1500, z: 300, height: 70 }, // where the ride in begins
+    edge: 7,                 // riflemen at the edge of the clearing (Normal)
+    dash: 0.25,              // how well they shoot while you run from the Huey to the hill, and on to the creek (1 = as usual)
+    hillWait: 60,            // the squad moves on from the termite hill after this many seconds at most
+    attacks: [9, 12, 17],    // men in the two attacks on the creek, and in the last one
+    guards: 2,               // riflemen round the bunker
+    arc: 46,                 // how far the machine gun can turn to each side, in degrees
+    gunHits: 0.13, gunHurt: 11, // the machine gun: how often it hits when it sees you, and how hard
+    strikeAfter: 75,         // the planes come after this many seconds of the last attack, or sooner if you do well
+    gold: { easy: 420, normal: 420, hard: 480 }, silver: { easy: 600, normal: 600, hard: 660 }, // time for the medals, in seconds
+  },
+  part2: {                   // the mission The Lost Platoon
+    mist: 0.0075,            // how thick the morning mist is
+    sight: 44,               // how far a patrol can see you, in metres, when you stand up
+    notice: 0.75,            // how quickly they notice you (lower = slower)
+    shout: 30,               // when one of them sees you, others this close know too
+    forget: 16,              // stay out of sight this many seconds and they give up looking
+    gunNoise: 45,            // how far your shots are heard
+    saveEvery: 45,           // your place is saved about every so many metres, when nobody is near
+    attacks: [11, 17], atOnce: 9, // the two attacks on the hill
+    chasers: 10,             // men who follow you on the way home
+    guns: { wait: 13, delay: 2.6, shells: 8, spread: 9, reach: 9.5, close: 15 }, // artillery: seconds between calls, seconds to land, shells, how spread out, how far each one hits, nearest allowed
+    gold: { easy: 540, normal: 540, hard: 600 }, silver: { easy: 780, normal: 780, hard: 840 }, // time for the medals, in seconds
+  },
+  part3: {                   // the mission Hold the Line
+    moon: 0.26,              // how light the night is without flares (higher = easier to see)
+    attacks: [14, 18, 22], atOnce: 11, // men in the three attacks on the foxholes (Normal)
+    hidden: 6,               // men hiding in the trees at dawn
+    woods: [6, 7],           // men in the two parts of the push into the forest
+    darkAim: 0.8, quietAim: 0.45, // how well they shoot in the dark, and when you have not fired for 2 seconds (1 = as by day)
+    flareWait: 9, flareBurn: 21, handFlare: 0.95, // your own flares: seconds between them, how long they burn, how bright
+    guns: { wait: 16, delay: 2.6, shells: 7, spread: 9, close: 20 }, // artillery at night; close = nearest it may land to your line
+    planes: { wait: 17, reach: 12, close: 23 },   // Skyraiders at dawn; reach = how far each bomb hits
+    gold: { easy: 420, normal: 420, hard: 480 }, silver: { easy: 600, normal: 600, hard: 660 }, // time for the medals, in seconds
+  },
+  cuchi1: {                  // the Cu Chi mission The Hole
+    snipers: 9, atOnce: 3,   // men to beat in the woods (Normal), and how many can be up at the same time
+    every: [1.4, 3.2],       // seconds between one coming up and the next
+    first: 0.95,             // seconds before he shoots, once he is up
+    stay: [3.2, 5.4],        // the longest he stays up
+    depth: 0.72,             // how deep he stands in the hole
+    gold: { easy: 420, normal: 420, hard: 480 }, silver: { easy: 600, normal: 600, hard: 660 }, // time for the medals, in seconds
+  },
+  cuchi2: {                  // the Cu Chi mission The Maze
+    breath: { easy: 19, normal: 15, hard: 12.5 }, // how many seconds you can hold your breath
+    murk: 0.5,               // how muddy the water is (higher = you see less)
+    walk: 0.75,              // how fast the guard with the lantern walks
+    gold: { easy: 270, normal: 270, hard: 300 }, silver: { easy: 450, normal: 450, hard: 480 }, // time for the medals, in seconds
+  },
+  cuchi3: {                  // the Cu Chi mission The Headquarters
+    time: { easy: 120, normal: 90, hard: 75 }, least: 40, // seconds to get out once the charges are lit, and the least you get back after being knocked down higher up
+    lighter: 0.5,            // how bright your lighter is
+    gold: { easy: 300, normal: 300, hard: 330 }, silver: { easy: 480, normal: 480, hard: 510 }, // time for the medals, in seconds
+  },
+  khesanh: {                 // the mortar at Khe Sanh
+    near: 150, farthest: 1300, // the shortest and the longest range, in metres
+    turn: 0.9,               // how fast the tube turns while you hold LEFT or RIGHT (it starts slowly)
+    reachSpeed: 260,         // how fast the range changes while you hold FARTHER or CLOSER, in metres a second
+    reload: 0.9,             // seconds before the next round is ready (much quicker in fire for effect)
+    flight: [3, 330],        // seconds a round flies: 3, and one more for every 330 metres
+    scatter: 0.006,          // how much two rounds with the same aim differ (0 = they land in the same hole)
+    blast: 2.4,              // how big the explosions look
+    reach: { easy: 34, normal: 27, hard: 21 }, // how close to the target counts as a hit, in metres
+    round: { easy: 10, normal: 25, hard: 25 }, // the spotter rounds off his corrections to this many metres
+    names: { easy: true, normal: true, hard: false }, // the name over the target, and his last call kept on the screen
+    ring: { easy: true, normal: true, hard: false }, // the yellow ring on the ground where your shell will land
+    glasses: 17,             // how strong the field glasses are (lower = closer)
+    moon: 0.3,               // how light the night is without flares
+    flare: { high: 150, power: 8, burn: 30, reach: 130 }, // how high it bursts, how bright, how many seconds it burns, how near the target it must be
+  },
+  khesanh1: {                // the Khe Sanh mission Fire Mission
+    men: { easy: 10, normal: 12, hard: 14 }, pace: { easy: 1.3, normal: 1.7, hard: 2.1 }, // men in a squad, and how fast they climb
+    size: 2.6,               // how big the far-away men are drawn (1 = true size, hard to see)
+    kill: { easy: 17, normal: 14, hard: 12.5 }, pinned: 3, // how far one shell reaches, and how many seconds a near miss stops a squad
+    light: 170,              // a flare lights up this far round it
+    wire: 66, tooClose: 40, ownHit: 14, // metres from the top of 861: the wire, shells that hit your own side, and what each of those costs
+    drain: { easy: 1.3, normal: 1.9, hard: 2.7 }, // what 861 loses each second while a squad is at the wire
+    gunHits: 2, every: { easy: 8.5, normal: 7, hard: 5.5 }, warn: 2.1, hurt: { easy: 20, normal: 28, hard: 36 }, // their mortars: hits to destroy one, seconds between rounds at you, seconds of warning, damage
+    glasses: 9,             // how strong the field glasses are (lower = closer)
+    gold: { easy: 420, normal: 420, hard: 450 }, silver: { easy: 600, normal: 600, hard: 640 }, // time for the medals, in seconds
+  },
+  khesanh2: {                // the Khe Sanh mission Incoming
+    rounds: { easy: 12, normal: 9, hard: 7 }, // shells in a box
+    heavy: 0.8,              // your speed with a box in your arms (1 = as fast as without)
+    every: { easy: 5.5, normal: 4.2, hard: 3.5 }, warn: 2, // seconds between shells at you (twice as often where the walls are low), and seconds of warning
+    hurt: { easy: 45, normal: 64, hard: 84 }, // damage in the open; far less in a trench or lying down, none under a roof
+    tell: { easy: 9, normal: 16, hard: 30 }, // seconds before the spotter tells you the range to a gun
+    raise: 7, dash: { easy: 6, normal: 4.6, hard: 3.8 }, // seconds to raise the flag, then to reach the trench
+    gold: { easy: 300, normal: 300, hard: 330 }, silver: { easy: 440, normal: 440, hard: 480 }, // time for the medals, in seconds
+  },
+  hamburger: {               // Hamburger Hill: the climb, the mud and the M60
+    m60: { mag: 100, spare: 300, every: 0.108, spread: 0.05, kick: 0.016, slow: 0.86, // like the weapons below, but only on this hill: it is wilder in your hands
+      rest: 0.2,             // resting it on a log: how much of the kick and spread is left
+      heat: { easy: 0.017, normal: 0.021, hard: 0.025 }, cool: 0.3, ready: 0.35 }, // heat from each shot (1 = too hot), how fast it cools, and how cool it must be to fire again
+    mud: { speed: 0.55, slide: 2.4, steep: 0.3 }, // how fast you walk in mud, how fast you slide, and how steep it must be to slide
+    uphill: 0.45,            // how much a steep climb slows you
+    pin: { hit: 0.14, fade: 0.24, go: 0.35 }, // keeping heads down: what each hit near the slot adds, how fast it wears off, and how much the squad needs before they move
+    help: 0.3,               // on a touch screen, a shot this close still counts, in metres
+    jungle: { far: 38, thick: 0.85 }, // how far away you see the plants, and how many there are (lower both if it is slow)
+  },
+  khesanh3: {                // the Khe Sanh mission The Gaggle
+    clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is
+    pace: { easy: 3.2, normal: 2.5, hard: 2 }, // how far apart the shells are while you unload (higher = calmer; every gun you did not mark makes it worse)
+    stay: { easy: 40, normal: 30, hard: 24 }, shipYaw: -2.45, // seconds the second helicopter waits; which way it stands
+    men: { easy: [10, 14], normal: [14, 20], hard: [18, 26] }, atOnce: { easy: 5, normal: 7, hard: 8 }, speed: { easy: 2.3, normal: 2.8, hard: 3.2 }, // the two night attacks: how many men, how many at a time, how fast they climb
+    wire: 45, breach: { easy: 12, normal: 17, hard: 22 }, // metres from the hilltop to the barbed wire; what the trench loses when one of them gets in
+    easier: 0.14,             // each time you are sent back at night, this share fewer of them come (0 = always the same)
+    flareGap: { easy: 16, normal: 22, hard: 27 }, // seconds between flares (each burns 20)
+    mortar: { easy: 14, normal: 18, hard: 24 }, closest: 13, // seconds between your mortar calls, and how near it may land, in metres
+    gold: { easy: 420, normal: 420, hard: 450 }, silver: { easy: 600, normal: 600, hard: 640 }, // time for the medals, in seconds
+  },
+  weapons: { // mag = shots before a reload, spare = shots you carry, every = seconds between shots, hurt = damage (a man has 100), kick = recoil
+    m16: { name: 'M16', mag: 20, spare: 240, every: 0.085, hurt: 52, kick: 0.0075, spread: 0.016, reload: 2.1, auto: true },
+    m60: { name: 'M60', mag: 100, spare: 200, every: 0.108, hurt: 70, kick: 0.0115, spread: 0.03, reload: 5, auto: true, slow: 0.8 },
+    m79: { name: 'M79', mag: 1, spare: 17, every: 0.4, hurt: 190, kick: 0.05, spread: 0.004, reload: 2.2, speed: 70, blast: 7.5 },
+    grenades: 4,
+  },
+  grass: { near: 10500, far: 13000, tall: 1.5, wind: 1 }, // number of clumps, how tall, how windy
+  trees: 1,                  // how thick the forest is (1 = normal)
+  men: { on: true, duck: true, falls: true },
+  sun: { across: 52, up: 47, colour: '#ffe9c4', power: 1.02, shade: '#8ea6c4', shadePower: 0.62, haze: '#c3cbcb', zenith: '#4d7fb4', thick: 0.00023 },
+  tunnel: { crawl: 1.35, stoop: 1.9, eye: 1.45, // speeds in low tunnels and in rooms, and how high your eyes are
+    heard: 1.5, shotHeard: 26, // how far your crawling (at one step a second) and your shots are heard, in steps
+    dark: 0.012, darkEyes: 0.05, // how much you see with the light off: at first, and once your eyes get used to it
+    bullet: 24, deafen: 0.75, // how much one hit hurts, and how much your own shots deafen you (0 to 1)
+    easy: { hurt: 0.7, aim: 0.6, sharp: 0.7, wait: 1.5 }, normal: { hurt: 1, aim: 0.9, sharp: 1, wait: 1 }, hard: { hurt: 1.25, aim: 1.15, sharp: 1.35, wait: 0.7 } }, // sharp: how quickly they notice you. wait: seconds before they shoot
+  sounds: { hueys: 1, guns: 1, shells: 1, nature: 1, echo: 0.5, ringing: true }, // how loud each kind is (0 = off). ringing: your ears ring after a very close shell
+  sound: 0.85,
+};

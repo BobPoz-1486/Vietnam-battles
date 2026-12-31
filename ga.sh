@@ -1,0 +1,6 @@
+# pictures of Khe Sanh Part 3
+. ./runks.sh; J="level='normal';touch=true;"
+timeout 90 node shot.js $D/p.png "${J}KS.land(true);FM.build();IN.build();const a=performance.now();GA.build();const b=performance.now();FILM.play('gaggle',GA.start);go(100);return b-a||go(180)||go(200)||FILM.stop();go(150)" 0 > $D/p.txt 2>&1 &
+timeout 90 node shot.js $D/q.png "${J}GA.start();go(110);const g=GA.guns[0];KS.yaw=wayTo(...g.at);KS.range=Math.hypot(...g.at);GA.landed({x:g.at[0],z:g.at[1]});go(135)||GA.marked=3;queue.length=0;GA.go('load');me.yaw=.75;me.pitch=.12;IN.incT=1e9;let i=0;while(!GA.net.visible&&i++<1400)go(1);return i+' '+GA.secT||GA.taken=2;GA.boxes=1;IN.load='shells';GA.what='Food';IN.hold.visible=true;go(3);let i=0;while(!GA.ships[1].land&&i++<1500){if(i==60){me.x=-10;me.z=7;me.yaw=.6;me.pitch=0};go(1)};go(30);return i||me.x=-6;me.z=9;me.yaw=.85;go(1)" 0 > $D/q.txt 2>&1 &
+timeout 90 node shot.js $D/r.png "${J}GA.start();queue.length=0;GA.go('night1');me.pitch=-.12;go(330);FT.hp=100;return foes().map(s=>[s.r|0,s.crouch])||go(120);FT.hp=100;GA.call=0;GA.fire();go(62)||queue.length=0;GA.go('home');go(60)||GA.win();go(70);GA.marked=3" 0 > $D/r.txt 2>&1 & wait
+cat $D/[pqr].txt; python3 sheet.py $D/s.png $D/p0.png $D/p1.png $D/p2.png $D/p3.png $D/q0.png $D/q1.png $D/q2.png $D/q3.png $D/r0.png $D/r1.png $D/r2.png $D/r3.png

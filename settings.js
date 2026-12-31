@@ -180,6 +180,13 @@ const CONFIG = {
     easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
     gold: { easy: 360, normal: 360, hard: 390 }, silver: { easy: 540, normal: 540, hard: 570 }, // time for the medals, in seconds
   },
+  hue2: {                    // the Hue mission House by House
+    men: { easy: 0.6, normal: 0.8, hard: 1 }, // how many of the men on your way are there (1 = all of them)
+    yard: { easy: 3, normal: 5, hard: 7 }, hall: { easy: 2, normal: 4, hard: 6 }, atOnce: { easy: 3, normal: 4, hard: 5 }, // men in the headquarters yard, in the house, and how many at a time
+    gun: { easy: 0.05, normal: 0.085, hard: 0.12 }, rests: { easy: 4.6, normal: 3.8, hard: 3 }, // how often a machine gun round hits you in the open, and seconds the gun in the street is quiet
+    easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
+    gold: { easy: 360, normal: 360, hard: 390 }, silver: { easy: 540, normal: 540, hard: 570 }, // time for the medals, in seconds
+  },
   khesanh3: {                // the Khe Sanh mission The Gaggle
     clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is
     pace: { easy: 3.2, normal: 2.5, hard: 2 }, // how far apart the shells are while you unload (higher = calmer; every gun you did not mark makes it worse)

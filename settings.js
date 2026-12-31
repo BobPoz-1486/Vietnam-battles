@@ -133,6 +133,15 @@ const CONFIG = {
     help: 0.3,               // on a touch screen, a shot this close still counts, in metres
     jungle: { far: 38, thick: 0.85 }, // how far away you see the plants, and how many there are (lower both if it is slow)
   },
+  hamburger1: {              // the Hamburger Hill mission Into the Trees
+    hidden: { easy: 4, normal: 6, hard: 8 }, // men hiding in the bushes at the first log
+    men: { easy: 8, normal: 12, hard: 16 }, atOnce: { easy: 4, normal: 5, hard: 6 }, speed: { easy: 2.8, normal: 3.3, hard: 3.8 }, // the rush down the trail: how many, how many at a time, how fast
+    guards: { easy: 1, normal: 2, hard: 3 }, // riflemen beside the bunker
+    sight: 42, cover: 0.35,  // how far they see through the trees, in metres; how much of their shooting still hits you behind a log (1 = all)
+    bunker: { easy: 0.05, normal: 0.085, hard: 0.12 }, hurt: 8, // how often one shot from the bunker hits you in the open, and how much it hurts
+    easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
+    gold: { easy: 200, normal: 210, hard: 230 }, silver: { easy: 330, normal: 340, hard: 360 }, // time for the medals, in seconds
+  },
   khesanh3: {                // the Khe Sanh mission The Gaggle
     clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is
     pace: { easy: 3.2, normal: 2.5, hard: 2 }, // how far apart the shells are while you unload (higher = calmer; every gun you did not mark makes it worse)

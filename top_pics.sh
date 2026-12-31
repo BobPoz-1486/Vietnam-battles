@@ -1,0 +1,5 @@
+# pictures of Hamburger Hill Part 3
+. ./runks.sh
+A="touch=true;level='normal';"; Q="queue.length=0;say('');"
+timeout 110 node shot.js $D/p.png "$A HT.start();go(60);$Q;go(20);const o=(i,P)=>{const [x,z]=htBy(i,.3,1.05),y=H(x,z)+.94;HT.go(i===0?'first':i===1?'pair':'last',true);return P.map(p=>los(x,y,z,p[0],H(...p)+.8,p[1]+1))};const r=[HT_UP.map(p=>H(...p).toFixed(0)).join(' '),o(0,[HT_C1,[-48.5,-114],[-31,-114],[-51,-118]]),o(1,[HT_CA,HT_CB,[-20,-161],[-11,-160],[-41,-147],[9,-145]]),o(2,[HT_C3,[-21,-183],[-20,-174],[9,-181],[2,-173]]),HT_PITS.map(([x,z])=>[los(x,H(x,z)+.94,z,-4,H(-4,-189)+.72,-187.9),los(x,H(x,z)+1.66,z,-4,H(-4,-189)+.72,-187.9)])];HT.start();go(60);$Q go(10);return r||HT.go('first',true);$Q HB.duck();go(70)||HT.go('pair',true);$Q HB.duck();go(70)||HT.go('rush',true);HT.talk=()=>{};$Q HB.duck();go(170)||HT.go('last',true);$Q me.x=-9;me.z=-171;go(20)||me.x=-8;me.z=-178;me.y=H(-8,-178)+1.6;go(20)||HT.toss();go(150);$Q go(60);me.x=1;me.z=-187;me.yaw=-.5;$Q go(30)||me.x=6.3;me.z=-196.8;me.yaw=-.45;me.pitch=-.06;$Q go(20)" 0
+python3 sheet.py $D/s.png $D/p0.png $D/p1.png $D/p2.png $D/p3.png $D/p4.png $D/p5.png $D/p6.png $D/p7.png

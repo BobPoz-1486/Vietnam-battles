@@ -64,9 +64,9 @@ HW.step = dt => {
   else if (sec === 'up' && Math.hypot(me.x - HW_BUNK[0], me.z - HW_BUNK[1]) < 5.4) { HW.sec = 'won'; HW.secT = 0; say('One down. Look up there. How many more?', 'Marsh', 3.4); later(3.8, () => HW.on && HW.win()); }
 };
 HW.storm = (M = HW) => { // two men run at the bunker, but only while its crew is kept down
-  const go = HB.pin > HBC.pin.go && M.secT > 2, two = M.men.slice(0, 2), [bx, bz] = HB.bunk; if (go !== M.moving) { M.moving = go; if (go && M.secT - M.toldT > 5) { M.toldT = M.secT; say(pick(['Moving!', 'Go, go!', 'Keep it on them!']), 'Marsh', 1.6); } } let there = 0;
+  const go = HB.pin > HBC.pin.go && M.secT > 2, two = M.men.slice(0, 2), [bx, bz] = HB.bunk; if (go !== M.moving) { M.moving = go; if (go && M.secT - M.toldT > 5) { M.toldT = M.secT; say(pick(['Moving!', 'Go, go!', 'Keep it on them!']), M.pal || 'Marsh', 1.6); } } let there = 0;
   two.forEach((s, i) => { const q = i ? 1 : -1; if (!s.path) s.path = [[bx + q * 7, bz + 28], [bx + q * 6.5, bz + 17], [bx + q * 5, bz + 8], [bx + q * 4.2, bz + 3.6]]; if (go && s.path.length) { s.way = s.path; s.wait = -1; s.crouch = false; s.face = Math.PI; s.speed = 2.9; } else { s.way = []; s.crouch = true; } if (!s.path.length) there++; }); if (there < 2) return;
-  for (const s of two) { s.way = []; s.crouch = true; } HB.bunk = null; HB.pin = 0; M.sec = 'boom'; M.secT = 0; say('Cease fire! Grenade going in!', 'Marsh', 2.4); for (const s of foes()) s.flee = pick([-1, 1]); later(2.6, () => { if (!M.on) return; shell(bx, bz + 0.4, 0.5); me.shake = 0.5; }); later(4.4, () => { if (!M.on) return; M.sec = 'up'; M.secT = 0; say('Clear! Come on up.', 'Sergeant', 2.6); });
+  for (const s of two) { s.way = []; s.crouch = true; } HB.bunk = null; HB.pin = 0; M.sec = 'boom'; M.secT = 0; say('Cease fire! Grenade going in!', M.pal || 'Marsh', 2.4); for (const s of foes()) s.flee = pick([-1, 1]); later(2.6, () => { if (!M.on) return; shell(bx, bz + 0.4, 0.5); me.shake = 0.5; }); later(4.4, () => { if (!M.on) return; M.sec = 'up'; M.secT = 0; say('Clear! Come on up.', 'Sergeant', 2.6); });
 };
 HW.look = HB.look; HW.duck = HB.duck; HW.view = HB.view; HW.signs = () => {}; HW.landed = HW.flared = () => {};
 HW.key = c => c === 'KeyG' ? throwNade() : HB.key(c);

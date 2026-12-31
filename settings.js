@@ -153,6 +153,15 @@ const CONFIG = {
     easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
     gold: { easy: 220, normal: 235, hard: 255 }, silver: { easy: 340, normal: 360, hard: 380 }, // time for the medals, in seconds
   },
+  hamburger3: {              // the Hamburger Hill mission The Top
+    guards: { easy: 1, normal: 2, hard: 3 }, pair: { easy: 1, normal: 2, hard: 4 }, // riflemen beside the first bunker, and between the next two
+    men: { easy: 8, normal: 12, hard: 16 }, atOnce: { easy: 4, normal: 5, hard: 6 }, speed: { easy: 2.8, normal: 3.3, hard: 3.8 }, // the last rush over the top: how many, how many at a time, how fast
+    sight: 60, cover: 0.3,   // how far they see, in metres; how much of their shooting still hits you behind a log or in a shell hole (1 = all)
+    bunker: { easy: 0.045, normal: 0.075, hard: 0.105 }, // how often one shot from a bunker hits you in the open
+    fade: 0.6, reach: 14,    // with two bunkers: how fast their fear wears off (1 = as usual); how close you must be to throw a grenade into the last one, in metres
+    easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
+    gold: { easy: 220, normal: 230, hard: 250 }, silver: { easy: 330, normal: 345, hard: 365 }, // time for the medals, in seconds
+  },
   khesanh3: {                // the Khe Sanh mission The Gaggle
     clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is
     pace: { easy: 3.2, normal: 2.5, hard: 2 }, // how far apart the shells are while you unload (higher = calmer; every gun you did not mark makes it worse)

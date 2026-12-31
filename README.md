@@ -5,7 +5,7 @@ A first-person 3D game that runs in the browser, on an iPad or a computer.
 - **Ia Drang, 1965:** three parts
 - **Cu Chi, 1966:** practice tunnel and three parts
 - **Khe Sanh, 1968:** practice mortar pit and three parts
-- **Hamburger Hill, 1969:** practice slope and Parts 1 and 2 (Part 3 is still being built)
+- **Hamburger Hill, 1969:** practice slope and Parts 1, 2 and 3
 
 ## Play it
 Turn on GitHub Pages (Settings, Pages, Deploy from a branch, `main`, `/ (root)`), then open the address it shows.

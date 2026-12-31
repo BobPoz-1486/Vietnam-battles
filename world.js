@@ -33,7 +33,7 @@ const NEAR = 256, FAR = 3000;
 const U = {
   time: { value: 0 }, eyeP: { value: V() }, sun: { value: SUN }, sunC: { value: new THREE.Color(SC.colour).multiplyScalar(SC.power) }, skyC: { value: new THREE.Color(SC.shade).multiplyScalar(SC.shadePower) }, hazeC: { value: new THREE.Color(SC.haze) }, zenC: { value: new THREE.Color(SC.zenith) }, haze: { value: SC.thick },
   grain: { value: null }, shN: { value: null }, shF: { value: null }, hT: { value: null }, shipA: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -999, 0, 0)) }, shipB: { value: [0, 1, 2, 3].map(() => new THREE.Vector2(1, 0)) }, feet: { value: V(0, -99, 0) }, flash: { value: new THREE.Vector4(0, 0, 0, 0) },
-  dimC: { value: new THREE.Color(1, 1, 1) }, disc: { value: 1 }, cut: { value: 0 }, clear: { value: new THREE.Vector4() }, flare: { value: [new THREE.Vector4(), new THREE.Vector4()] }, thrown: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 9999, 0, 0)) }, // night: how dark, flares, and what throws shadows under them
+  dimC: { value: new THREE.Color(1, 1, 1) }, disc: { value: 1 }, cut: { value: 0 }, indoor: { value: 0 }, clear: { value: new THREE.Vector4() }, flare: { value: [new THREE.Vector4(), new THREE.Vector4()] }, thrown: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 9999, 0, 0)) }, // night: how dark, flares, and what throws shadows under them
 };
 const COMMON = `
   uniform float time, haze; uniform vec3 eyeP, sun, sunC, skyC, hazeC, zenC, dimC; uniform sampler2D grain, shN, shF; uniform vec4 shipA[4], flash, flare[2]; uniform vec2 shipB[4];
@@ -183,8 +183,8 @@ function clutter(G) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); G.add(new THREE.Mesh(g, softMat()));
 }
 let softM = null; const softMat = () => softM || (softM = shader(`mat4 M = modelMatrix;\n#ifdef USE_INSTANCING\nM = M * instanceMatrix;\n#endif\nvec4 w = M * vec4(position, 1.); vW = w.xyz; vN = mat3(M) * normal; vC = color; gl_Position = projectionMatrix * viewMatrix * w;`, `
-  vec3 N = normalize(vN), E = normalize(eyeP - vW); if (dot(N, E) < -.15 && !gl_FrontFacing) N = -N; float s = dot(N, sun), lit = (max(abs(vW.x), abs(vW.z)) < 240. && vW.y < 8. ? texture2D(shN, vW.xz / ${2 * NEAR}. + .5).r : 1.) * shipShade(vW), rim = pow(1. - max(dot(N, E), 0.), 3.);
-  vec3 c = vC * (skyC * (.95 + .4 * N.y) + vec3(.30, .19, .10) * .3 * max(-N.y, 0.) + sunC * smoothstep(-.1, 1., s) * 1.08 * lit) + skyC * rim * .09 * (.4 + .6 * max(N.y, 0.)) + sunC * lit * .16 * pow(max(dot(N, normalize(E + sun)), 0.), 28.); gl_FragColor = vec4(hazed(c + vC * (flashed(vW) + flared(vW, N)), vW), 1.);`, { attr: 'attribute vec3 color;', vary: 'varying vec3 vN, vC;', more: { side: THREE.DoubleSide } }));
+  vec3 N = normalize(vN), E = normalize(eyeP - vW); if (dot(N, E) < -.15 && !gl_FrontFacing) N = -N; float s = dot(N, sun), lit = (max(abs(vW.x), abs(vW.z)) < 240. && vW.y < 8. ? texture2D(shN, vW.xz / ${2 * NEAR}. + .5).r : 1.) * shipShade(vW), rim = pow(1. - max(dot(N, E), 0.), 3.), roof = indoor > 0. ? 1. - .5 * (1. - texture2D(shN, vW.xz / ${2 * NEAR}. + .5).g) : 1.;
+  vec3 c = vC * (skyC * roof * (.95 + .4 * N.y) + vec3(.30, .19, .10) * .3 * max(-N.y, 0.) + sunC * smoothstep(-.1, 1., s) * 1.08 * lit) + skyC * roof * rim * .09 * (.4 + .6 * max(N.y, 0.)) + sunC * lit * .16 * pow(max(dot(N, normalize(E + sun)), 0.), 28.); gl_FragColor = vec4(hazed(c + vC * (flashed(vW) + flared(vW, N)), vW), 1.);`, { attr: 'attribute vec3 color;', vary: 'varying vec3 vN, vC;', head: 'uniform float indoor;', more: { side: THREE.DoubleSide } }));
 
 const WORLD = {
   steps: null, build(G, renderer) { return [() => { U.grain.value = makeGrain(); plant(); }, () => { shadeMaps(); heightMap(); }, () => ground(G), () => { trees(G, renderer); sky(G); }, () => { grass(G); clutter(G); }]; },

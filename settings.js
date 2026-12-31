@@ -162,6 +162,14 @@ const CONFIG = {
     easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
     gold: { easy: 220, normal: 230, hard: 250 }, silver: { easy: 330, normal: 345, hard: 365 }, // time for the medals, in seconds
   },
+  hue: {                     // Hue: the city, the smoke, the charge and the Ontos
+    rain: 1300,              // how many raindrops (lower it if it is slow)
+    smoke: { carry: 4, puffs: 15, wide: 5.1, lasts: { easy: 26, normal: 21, hard: 17 } }, // smoke grenades you carry, how thick it looks (lower it if it is slow), how wide one spreads in metres, and how many seconds it lasts
+    seen: { easy: 1.3, normal: 0.95, hard: 0.7 }, // seconds you can be in plain sight in the road before you are spotted
+    fuse: 7,                 // seconds from lighting a charge to the bang
+    ontos: { turn: 0.55, side: 0.62, reload: 6 }, // how fast its guns turn, how far to each side, and seconds to load six shells
+    help: 0.1,               // on a touch screen, a shot this close to a practice board still counts, in metres
+  },
   khesanh3: {                // the Khe Sanh mission The Gaggle
     clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is
     pace: { easy: 3.2, normal: 2.5, hard: 2 }, // how far apart the shells are while you unload (higher = calmer; every gun you did not mark makes it worse)

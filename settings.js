@@ -168,7 +168,17 @@ const CONFIG = {
     seen: { easy: 1.3, normal: 0.95, hard: 0.7 }, // seconds you can be in plain sight in the road before you are spotted
     fuse: 7,                 // seconds from lighting a charge to the bang
     ontos: { turn: 0.55, side: 0.62, reload: 6 }, // how fast its guns turn, how far to each side, and seconds to load six shells
+    men: { hide: { easy: [2, 3.6], normal: [1.4, 2.8], hard: [0.9, 2] }, aim: { easy: [0.9, 1.6], normal: [0.6, 1.1], hard: [0.35, 0.8] }, hurt: 12, pals: 0.12 }, // enemy soldiers in the city: seconds they stay down, seconds they take to aim, how much a machine gun round hurts, how often your squad hits
     help: 0.1,               // on a touch screen, a shot this close to a practice board still counts, in metres
+  },
+  hue1: {                    // the Hue mission The Bridge
+    speed: 8.5,              // how fast the convoy drives, metres a second
+    street: { easy: 6, normal: 9, hard: 12 }, atOnce: { easy: 3, normal: 4, hard: 5 }, // men in the street when you jump off, and how many at a time
+    house: { easy: 2, normal: 3, hard: 4 }, crew: { easy: 1, normal: 2, hard: 3 }, square: { easy: 3, normal: 5, hard: 7 }, // men in the house, on the machine gun, and in the square
+    bridge: { easy: 2, normal: 3, hard: 4 }, rush: { easy: 6, normal: 9, hard: 12 }, // men on the bridge, and in the attack at the wreck
+    gun: { easy: 0.05, normal: 0.085, hard: 0.12 }, rests: { easy: 4.6, normal: 3.6, hard: 2.8 }, // how often a machine gun round hits you in the open, and seconds the gun on the bridge is quiet
+    easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
+    gold: { easy: 360, normal: 360, hard: 390 }, silver: { easy: 540, normal: 540, hard: 570 }, // time for the medals, in seconds
   },
   khesanh3: {                // the Khe Sanh mission The Gaggle
     clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is

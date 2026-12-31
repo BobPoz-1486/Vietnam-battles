@@ -187,6 +187,15 @@ const CONFIG = {
     easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
     gold: { easy: 360, normal: 360, hard: 390 }, silver: { easy: 540, normal: 540, hard: 570 }, // time for the medals, in seconds
   },
+  hue3: {                    // the Hue mission The Tower
+    lane: { easy: 6, normal: 8, hard: 10 }, climb: { easy: 4, normal: 6, hard: 8 }, // men in the gardens, and in the broken tower
+    one: { easy: 6, normal: 10, hard: 13 }, two: { easy: 8, normal: 12, hard: 16 }, lost: { easy: 3, normal: 4, hard: 6 }, atOnce: { easy: 3, normal: 4, hard: 5 }, // men in the two night attacks, in the tower when you take it back, and how many come at a time
+    gun: { easy: 0.05, normal: 0.085, hard: 0.12 }, rests: { easy: 4.6, normal: 3.8, hard: 3 }, // how often a machine gun round hits you in the open, and seconds the gun on the tower is quiet
+    grenades: { easy: [14, 22], normal: [9, 16], hard: [6, 11] }, fuse: { easy: 2.6, normal: 2, hard: 1.6 }, // seconds between the grenades they throw, and seconds you have to get away once one lands
+    flareWait: 13, flareLasts: 22, // seconds between two of your flares, and how long one burns
+    easier: 0.15,            // each time you are sent back, this share fewer of them (0 = always the same)
+    gold: { easy: 390, normal: 400, hard: 430 }, silver: { easy: 570, normal: 580, hard: 610 }, // time for the medals, in seconds
+  },
   khesanh3: {                // the Khe Sanh mission The Gaggle
     clock: { easy: 190, normal: 150, hard: 120 }, near: 14, // seconds until the helicopters come, and how many metres easier than a normal hit marking a gun is
     pace: { easy: 3.2, normal: 2.5, hard: 2 }, // how far apart the shells are while you unload (higher = calmer; every gun you did not mark makes it worse)

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SMOKE, DUST, SHELLS AND TRACERS, and all the sound (made in the page, apart from two recorded blasts).
+   SMOKE, DUST, SHELLS AND TRACERS, and all the sound (all of it made in the page).
    ===================================================================== */
 const FX = { n: 420, list: [], mesh: null, tr: null, tracers: [] };
 function effects(G) {
